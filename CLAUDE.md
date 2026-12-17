@@ -20,7 +20,8 @@ VTuber **ルイク**さん（Little Nightmares 1・2 RTA 日本記録保持者�
 ## 2. ファイル / リポジトリ / デプロイ
 
 - 本体: `index.html`（単一ファイル・約1800行。HTML/CSS/JS全部入り）
-- ルート複製: `/Users/attsu/content-cmd-center.html`（編集後 `cp index.html ../content-cmd-center.html` で同期している）
+- ルート複製: `/Users/attsu/content-cmd-center.html`（**Mac環境のみ**の運用。編集後 `cp index.html ../content-cmd-center.html`）
+- Windows機のローカルクローン: `C:\content-cmd-center`（2026-07-09作成。ここではcp複製は不要、index.html編集→push のみ）
 - アイコン: `icon-192.png` / `icon-512.png` / `icon.svg`、`manifest.json`、`sw.js`(PWA)
 - リポジトリ: `https://github.com/izumoriluik/content-cmd-center`（public）
 - 公開URL: `https://izumoriluik.github.io/content-cmd-center/`（GitHub Pages）
@@ -59,16 +60,15 @@ git add -A && git commit -m "..." && git push
 
 ## 5. Gist 同期と直接書き込み
 
-- **Gist ID: `a1e80ea08b0b82251950a016a7583d9f`**（ファイル名 `content-cmd.json`）
-  - ⚠️ 2026-07-26に正Gistを変更。旧記載の `e504727…`(2026-06-28で更新停止)を含む**計8個の重複Gistが存在する**。
-    トークン保存時に `syncToGist()`(アップロード)を直接呼んでおり、`gist_id` が空だと新規Gistを作る実装だったため、
-    オリジン違い(`file://`/`localhost:8731`/`github.io`)・PC違い・「連携を解除」のたびに増殖していた。
+- Gist ID: **このファイルには書かない**（このリポジトリはpublic。IDを知られるとGistのデータが誰でも読めるため）。実IDは【アプリ設定タブ】と【PLリポジトリ(private)の push_shorts.py の GIST_ID】が原本。ファイル名は `content-cmd.json`。
+  - ⚠️ **Gist IDはトークン再発行/再接続のたびに変わる**（アプリが新Gistを作る）。書き込み前に必ず両者を突き合わせる。過去にID取り違えで空振り事故が複数回あった。
+  - ⚠️ 2026-07-26に正Gistを変更。重複Gistが計8個できていた（トークン保存時に `syncToGist()` を直接呼び、`gist_id` が空だと新規Gistを作る実装だったため、
+    オリジン違い(`file://`/`localhost:8731`/`github.io`)・PC違い・「連携を解除」のたびに増殖）。
     現在は「既存Gistを探す→読む→無い時だけ作る」順に修正済み(`connectWithToken`/`findExistingGist`)。
     自動探索は**最終更新が最新のもの**を選ぶので、正Gistを移す時は対象Gistに書き込んで `updated_at` を更新すること。
-  - 他の7個は参照しない。設定タブの「繋ぎ直す」欄にIDを貼れば手動で切り替えられる。
-  - 削除前に全8個を `~/Documents/SummitSirdar_backup/gist_archive_20260726/` へ退避済み（同梱の `README.md` に
-    各ファイルの素性と統合内容を記載）。**リポジトリは公開なのでバックアップをここに置かないこと。**
-- **トークンはユーザー提供（repo/gistスコープのPAT）。リポジトリやこのファイルに絶対書かない。**
+  - 他のGistは参照しない。設定タブの「繋ぎ直す」欄にIDを貼れば手動で切り替えられる。
+  - 削除前に全8個をPCのローカルへ退避済み（場所はPLリポジトリ側に記録。**リポジトリは公開なのでバックアップをここに置かないこと。**）
+- **トークン・Gist ID等の秘密はこのリポジトリに絶対書かない**（gistスコープのPAT・No expiration推奨。PLローカルの `.env` に `GIST_TOKEN` として格納済み）。
 - AIがデータ（特にショート台本）を直接入れる時は GitHub API で `content-cmd.json` を読み→該当配列のみ差し替え→PATCH。
   - 必ず**他の配列(tasks/schedules/ideas)を保持**。書き込み前にユーザーへ「アプリで一度同期して最新化」を促す（loadが上書きするため）。
   - 使い終わったトークン入りスクリプトは即削除する。
